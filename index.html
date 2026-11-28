@@ -480,6 +480,20 @@
   .pgrid > div{display:flex;flex-direction:column;gap:6px}
   .danger{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin-top:10px}
   .danger .reset-row{margin-top:8px}
+  /* Mistakes stay small: every finished question looks the same, wrong answers are calm (no red, no shaking) */
+  .dot.g,.dot.o,.dot.r{background:var(--good)}
+  .dot.o::after,.dot.r::after{content:"✓"}
+  .shake{animation:none!important}
+  .answer.bad,.slot.bad,.sbox.bad{border-color:#F2B24C!important;background:#FFF6E5!important;color:#A65F00!important}
+  .feedback.bad{color:#A65F00}
+  .choice.wrong,.tchoice.wrong,.ltile.wrong{border-color:var(--line)!important;background:#F1F4F8!important;opacity:.45;animation:none!important}
+  .levelname.repair{color:#A65F00;font-weight:600}
+  .result p.fixed{color:var(--good);font-weight:600;margin-top:-14px}
+  .modal{position:fixed;inset:0;background:rgba(34,48,79,.45);display:grid;place-items:center;z-index:50;padding:18px}
+  .modal[hidden]{display:none}
+  .modal-box{background:#fff;border-radius:28px;padding:22px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(31,58,95,.25)}
+  .modal-box h2{margin:6px 0 4px;font-size:26px} .modal-box p{margin:0 0 16px;color:var(--muted);font-size:18px}
+  .modal-box .buddy{display:block;margin:0 auto}
 </style>
 </head>
 <body>
@@ -538,14 +552,14 @@ const T = {
     good:['Goed zo!','Super!','Knap hoor!','Top!','Geweldig!'],
     tryAgain:'Bijna! Probeer het nog eens.', answerIs:'Het antwoord is {n}',
     res:['Blijf oefenen, je kunt het!','Goed gedaan!','Heel goed!','Fantastisch!'],
-    score:'{c} van de {n} sommen meteen goed',
+    score:'Je hebt alle {n} sommen gemaakt!',
     again:'Nog een keer', next:'Volgende level ➜', home:'Naar de levels',
     newLevel:'Nieuw level vrijgespeeld! 🎉',
     flashTitle:'Flitskaarten: splitsingen', flashSub:'Kies een getal om te splitsen.',
     splitsOf:'Splitsingen van {n}', mixAll:'Alles door elkaar', mixTitle:'Splitsingen door elkaar', keepPractising:'Blijven oefenen (20 kaarten)', keepTitle:'Blijven oefenen: vooral 10',
     tapFlip:'Weet je het? Tik om de kaart om te draaien.', knew:'✓ Wist ik!', practise:'↻ Nog oefenen',
     flashDone:'Alle kaarten gedaan!', flashPerfect:'Je wist ze allemaal meteen!',
-    flashScore:'{c} van de {n} kaarten wist je meteen', cardsLeft:'{n} kaarten',
+    flashScore:'Je hebt alle {n} kaarten geoefend!', cardsLeft:'{n} kaarten',
     brainName:'Hersenkracht', brainLevel:'Level {n}', brainToNext:'Nog {n} rondes tot 🧠 level {m}', brainToNext1:'Nog 1 ronde tot 🧠 level {m}',
     brainTip:'Elke ronde die je afmaakt maakt je brein sterker, ook als je oefent wat je al kunt! 💪',
     brainUp:'Je brein voor {s} is sterker geworden! Level {n} 🧠💪', sec_math:'rekenen', sec_read:'lezen', sec_write:'schrijven',
@@ -564,27 +578,29 @@ const T = {
     qLength:'Hoe lang is de lijn?', qWeight:'Hoe zwaar is het?', qVolume:'Hoeveel liter zit er in de emmer?',
     qCartons:'Hoeveel liter is het samen? 1 melkpak = 1 liter.', qMoney:'Hoeveel geld is het samen?', qShape:'Welke vorm is dit?',
     liter:'liter', shapes:{circle:'cirkel', triangle:'driehoek', square:'vierkant', rect:'rechthoek'},
-    measureScore:'{c} van de {n} meteen goed', measureWas:'Het antwoord is {w}',
+    measureScore:'Je hebt alle {n} opgaven gemaakt!', measureWas:'Het antwoord is {w}',
     menuClock:'Klokkijken', menuClockSub:'Hoe laat is het?', clockQ:'Hoe laat is het?',
     clockLv:['Hele uren','Halve uren','Kwartieren','Digitale klok','Alles door elkaar'], clockEx:['3 uur','half 4','kwart over 3','08:30 = half 9','🔀 steeds een andere opdracht'],
     clockPickQ:'Welke klok hoort bij deze tijd?', clockDigQ:'Welke digitale tijd hoort bij deze klok?',
-    clockWas:'Het is {w}', clockScore:'{c} van de {n} klokken meteen goed', clockHint:'De korte wijzer wijst het uur aan, de lange wijzer de minuten.',
+    clockWas:'Het is {w}', clockScore:'Je hebt alle {n} klokken gedaan!', clockHint:'De korte wijzer wijst het uur aan, de lange wijzer de minuten.',
     menuRead:'Lezen', menuReadSub:'Eerst klanken, dan woorden lezen.',
     menuWrite:'Schrijven', menuWriteSub:'Kijk naar het plaatje en maak het woord met klanken.',
     wordLv:['Korte woorden','Woorden met moeilijke klanken','Lange woorden'],
     readLv:['Klanken','Moeilijke klanken','Korte woorden','Woorden met moeilijke klanken','Lange woorden'],
     klankhulp:'Klankhulp', needRead:'Eerst een ster bij Lezen: {lvl}',
     moreLetters:'Bijna! Deze klank heeft {n} letters. Luister goed.', fewerLetters:'Bijna! Deze klank is korter.',
-    soundQ:'Welke klank is dit? Zeg hem hardop en tik om de kaart om te draaien.', soundScore:'{c} van de {n} klanken wist je meteen',
+    soundQ:'Welke klank is dit? Zeg hem hardop en tik om de kaart om te draaien.', soundScore:'Je hebt alle {n} klanken geoefend!',
     readQ:'Welk plaatje hoort bij dit woord?', writeQ:'Tik de klanken op de goede volgorde.',
-    wordWas:'Het woord was: {w}', wordScore:'{c} van de {n} woorden meteen goed',
+    wordWas:'Het woord was: {w}', wordScore:'Je hebt alle {n} woorden gedaan!',
     prTitle:'Vandaag oefenen', prSub:'10 vragen, precies op jouw niveau.', prMathBtn:'Rekenen', prLangBtn:'Taal', prFree:'Zelf kiezen',
     prHowMany:'Hoeveel?', prKlankQ:'Welke klank mist?', prLook:'Bijna! Kijk naar het plaatje.',
-    prDone:'Klaar! Goed gewerkt.', prScore:'{c} van de {n} meteen goed', prStepUp:'Nieuwe stap: {s}', prMore:'Nog 10 vragen', prHome:'Naar het begin',
+    prDone:'Klaar! Goed gewerkt.', prScore:'Je hebt alle {n} vragen gemaakt!', prStepUp:'Nieuwe stap: {s}', prMore:'Nog 10 vragen', prHome:'Naar het begin',
     groep:'Groep', qAfter:'Welk getal komt na {n}?', qBefore:'Welk getal komt voor {n}?', qRound:'Rond {n} af op een honderdtal.', divSym:':', wRest:'rest', wOf:'van', wEqual:'even veel',
     qFracMore:'Wat is meer: {a} of {b}?', qPerim:'Een rechthoek is {l} m lang en {b} m breed. Hoe groot is de omtrek?', qArea:'Een rechthoek is {l} m lang en {b} m breed. Hoe groot is de oppervlakte?',
     units:{h:'uur', min:'minuten', minute:'minuten', sec:'seconden', week:'weken', day:'dagen'},
     testTitle:'Toets oefenen (20 vragen, zonder hulp):', testDone:'De toets is klaar!', testScore:'{c} van de {n} goed', testLook:'Kijk deze nog eens samen na', testYours:'(jouw antwoord: {a})', testPractise:'Verder oefenen',
+    repairLbl:'Nog één keer: deze was eerst lastig', fixed1:'1 opgave die eerst lastig was, lukt nu ook!', fixedN:'{f} opgaven die eerst lastig waren, lukken nu ook!',
+    stopQ:'Wil je stoppen?', stopSub:'Geen probleem. Je kunt later verder waar je was.', keepGoing:'Verder spelen', stopBtn:'Stoppen', resumed:'Je gaat verder waar je was 👍',
     formChild:'Profiel', formParents:'Voor ouders: waar beginnen?',
     prStartMath:'Rekenen: begin bij stap', prStartLang:'Taal: begin bij stap', prStartHelp:'De app gaat vanzelf naar de volgende stap als een stap goed gaat.',
     prProgress:'Voortgang', prHard:'Nog lastig:',
@@ -620,14 +636,14 @@ const T = {
     good:['Well done!','Super!','Great job!','Awesome!','Brilliant!'],
     tryAgain:'Almost! Try again.', answerIs:'The answer is {n}',
     res:['Keep practising, you can do it!','Good job!','Very good!','Fantastic!'],
-    score:'{c} of {n} right on the first try',
+    score:'You did all {n} sums!',
     again:'Play again', next:'Next level ➜', home:'Back to levels',
     newLevel:'New level unlocked! 🎉',
     flashTitle:'Flashcards: number splits', flashSub:'Pick a number to split.',
     splitsOf:'Splits of {n}', mixAll:'Mix them up', mixTitle:'Number splits mixed', keepPractising:'Keep practising (20 cards)', keepTitle:'Keep practising: mostly 10',
     tapFlip:'Do you know it? Tap to flip the card.', knew:'✓ I knew it!', practise:'↻ Practise again',
     flashDone:'All cards done!', flashPerfect:'You knew them all straight away!',
-    flashScore:'You knew {c} of {n} cards straight away', cardsLeft:'{n} cards',
+    flashScore:'You practised all {n} cards!', cardsLeft:'{n} cards',
     brainName:'Brain power', brainLevel:'Level {n}', brainToNext:'{n} more rounds to 🧠 level {m}', brainToNext1:'1 more round to 🧠 level {m}',
     brainTip:'Every round you finish makes your brain stronger, even when you practise what you already know! 💪',
     brainUp:'Your {s} brain got stronger! Level {n} 🧠💪', sec_math:'maths', sec_read:'reading', sec_write:'writing',
@@ -646,27 +662,29 @@ const T = {
     qLength:'How long is the line?', qWeight:'How heavy is it?', qVolume:'How many litres are in the bucket?',
     qCartons:'How many litres together? 1 carton = 1 litre.', qMoney:'How much money is it together?', qShape:'What shape is this?',
     liter:'litres', shapes:{circle:'circle', triangle:'triangle', square:'square', rect:'rectangle'},
-    measureScore:'{c} of {n} right on the first try', measureWas:'The answer is {w}',
+    measureScore:'You did all {n} questions!', measureWas:'The answer is {w}',
     menuClock:'Telling time', menuClockSub:'What time is it?', clockQ:'What time is it?',
     clockLv:["O'clock",'Half past','Quarter past and to','Digital clock','Everything mixed'], clockEx:["3 o'clock",'half past 3','quarter past 3','08:30 = half past 8','🔀 a different task each time'],
     clockPickQ:'Which clock shows this time?', clockDigQ:'Which digital time matches this clock?',
-    clockWas:'It is {w}', clockScore:'{c} of {n} clocks right on the first try', clockHint:'The short hand shows the hour, the long hand shows the minutes.',
+    clockWas:'It is {w}', clockScore:'You did all {n} clocks!', clockHint:'The short hand shows the hour, the long hand shows the minutes.',
     menuRead:'Reading', menuReadSub:'First letter sounds, then reading words.',
     menuWrite:'Writing', menuWriteSub:'Look at the picture and build the word with sounds.',
     wordLv:['Short words','Words with tricky sounds','Long words'],
     readLv:['Letter sounds','Tricky sounds','Short words','Words with tricky sounds','Long words'],
     klankhulp:'Sound help', needRead:'First get a star in Reading: {lvl}',
     moreLetters:'Almost! This sound has {n} letters. Listen carefully.', fewerLetters:'Almost! This sound is shorter.',
-    soundQ:'What sound is this? Say it out loud, then tap to flip the card.', soundScore:'You knew {c} of {n} sounds straight away',
+    soundQ:'What sound is this? Say it out loud, then tap to flip the card.', soundScore:'You practised all {n} sounds!',
     readQ:'Which picture goes with this word?', writeQ:'Tap the sounds in the right order.',
-    wordWas:'The word was: {w}', wordScore:'{c} of {n} words right on the first try',
+    wordWas:'The word was: {w}', wordScore:'You did all {n} words!',
     prTitle:"Today's practice", prSub:'10 questions, right at your level.', prMathBtn:'Maths', prLangBtn:'Language', prFree:'Choose yourself',
     prHowMany:'How many?', prKlankQ:'Which sound is missing?', prLook:'Almost! Look at the picture.',
-    prDone:'Done! Good work.', prScore:'{c} of {n} right on the first try', prStepUp:'New step: {s}', prMore:'10 more questions', prHome:'Back to start',
+    prDone:'Done! Good work.', prScore:'You did all {n} questions!', prStepUp:'New step: {s}', prMore:'10 more questions', prHome:'Back to start',
     groep:'Group', qAfter:'Which number comes after {n}?', qBefore:'Which number comes before {n}?', qRound:'Round {n} to the nearest hundred.', divSym:'÷', wRest:'remainder', wOf:'of', wEqual:'the same',
     qFracMore:'Which is more: {a} or {b}?', qPerim:'A rectangle is {l} m long and {b} m wide. What is the perimeter?', qArea:'A rectangle is {l} m long and {b} m wide. What is the area?',
     units:{h:'hours', min:'minutes', minute:'minutes', sec:'seconds', week:'weeks', day:'days'},
     testTitle:'Practise a test (20 questions, no help):', testDone:'The test is finished!', testScore:'{c} of {n} right', testLook:'Look at these again together', testYours:'(your answer: {a})', testPractise:'Keep practising',
+    repairLbl:'One more time: this one was tricky at first', fixed1:'1 question that was tricky at first, you can do now!', fixedN:'{f} questions that were tricky at first, you can do now!',
+    stopQ:'Do you want to stop?', stopSub:'No problem. You can carry on later where you were.', keepGoing:'Keep playing', stopBtn:'Stop', resumed:'Carrying on where you were 👍',
     formChild:'Profile', formParents:'For parents: where to start?',
     prStartMath:'Maths: start at step', prStartLang:'Language: start at step', prStartHelp:'The app moves on to the next step by itself when a step goes well.',
     prProgress:'Progress', prHard:'Still hard:',
@@ -1113,6 +1131,7 @@ let flash = null;
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
 
 function startFlash(which){
+  if(resumeSet('flash:'+which)) return;
   let deck = [];
   const add = n => { for(let k=1;k<n;k++) deck.push({ n, k, blank: Math.random()<.5 ? 'l' : 'r', fmt:'split' }); };
   if(which==='mix'){ for(let n=5;n<=10;n++) add(n); deck = shuffle(deck).slice(0,10); }
@@ -1127,6 +1146,7 @@ function startFlash(which){
     shuffle(deck);
   }
   else { add(+which); shuffle(deck); }
+  if(resumeSet('flash:'+which)) return;
   flash = { which, deck, total:deck.length, missed:new Set(), flipped:false, gained:0 };
   screen = 'flash';
   renderFlash();
@@ -1190,17 +1210,19 @@ function flashResult(){
       <div class="big-stars"><span>🃏</span></div>
       <h2>${t('flashDone')}</h2>
       <p>${perfect ? t('flashPerfect') : t('flashScore', {c:known, n:flash.total})}</p>
+      ${fixedLine(flash.missed.size)}
       ${gainHTML(flash.gained)}
       <div class="btns">
         <button class="btn primary" data-action="flashAgain">${t('again')}</button>
         <button class="btn" data-action="flashPick">${t('otherCards')}</button>
       </div>
     </div>`;
-  if(perfect) confetti();
+  confetti();
 }
 
 function startLevel(i){
-  game = { level:i, q:0, firstTry:0, attempts:0, input:'', busy:false, results:[], problem:null, gained:0 };
+  if(resumeSet('play:'+i)) return;
+  game = { level:i, q:0, firstTry:0, attempts:0, input:'', busy:false, results:[], problem:null, gained:0, repair:[], fixed:0 };
   game.problem = makeProblem(LEVELS[i], null, 0);
   screen = 'play';
   renderPlay();
@@ -1243,7 +1265,7 @@ function renderPlay(){
       <button class="back" data-action="home" aria-label="back">←</button>
       <div class="dots">${dots}</div>
     </div>
-    <p class="levelname">${levelName(game.level)}</p>
+    ${repairLine(game.q >= QUESTIONS_PER_LEVEL, levelName(game.level))}
     <div class="card">
       ${picturesHTML(p)}
       <div id="sumArea"></div>
@@ -1370,20 +1392,80 @@ function check(){
   }
 }
 
+function freshProblem(p){   // the same sum again, with empty answer boxes
+  const c = JSON.parse(JSON.stringify(p)); c.step = 0; c.revealed = false; c.boxes = c.boxes.map(b => ({ ans:b.ans, op:b.op })); return c;
+}
 function nextQuestion(){
   if(screen!=='play') return;
+  const hard = game.attempts > 0 || game.problem.revealed;
+  if(game.q < QUESTIONS_PER_LEVEL){ if(hard) game.repair.push(freshProblem(game.problem)); }
+  else if(!hard) game.fixed++;
   game.q++;
-  if(game.q >= QUESTIONS_PER_LEVEL) return finish();
+  if(game.q >= QUESTIONS_PER_LEVEL){
+    if(game.repair.length){ game.problem = game.repair.shift(); game.attempts = 0; game.input = ''; game.busy = false; return renderPlay(); }
+    return finish();
+  }
   game.problem = makeProblem(LEVELS[game.level], game.problem, game.q);
   game.attempts = 0; game.input = ''; game.busy = false;
   renderPlay();
 }
 
+function repairLine(on, name){
+  return on ? `<p class="levelname repair">🔁 ${t('repairLbl')}</p>` : `<p class="levelname">${name}</p>`;
+}
+function fixedLine(f){ return f > 0 ? `<p class="fixed">💪 ${t(f === 1 ? 'fixed1' : 'fixedN', { f })}</p>` : ''; }
+
+/* Leaving an exercise pauses it: coming back to the same set carries on where the child was,
+   so stopping never gives a "fresh start". Kept while the app is open. */
+const paused = {};
+const EXERCISES = ['play','word','sound','flash','clock','measure','practice'];
+function pkey(k){ const p = cur(); return (p ? p.id : '') + '|' + k; }
+function curSetKey(){
+  if(screen==='play') return 'play:' + game.level;
+  if(screen==='word') return 'word:' + wgame.mode + ':' + wgame.level;
+  if(screen==='sound') return 'sound:' + wgame.level;
+  if(screen==='flash') return 'flash:' + flash.which;
+  if(screen==='clock') return 'clock:' + cgame.level;
+  if(screen==='measure') return 'measure:' + mgame.level;
+  if(screen==='practice') return 'pr:' + pr.subj + (pr.test ? ':t' : '');
+  return null;
+}
+function pauseSet(){
+  const k = curSetKey(); if(!k) return;
+  const obj = { play:game, word:wgame, sound:wgame, flash, clock:cgame, measure:mgame, practice:pr }[screen];
+  paused[pkey(k)] = { kind: screen, obj };
+}
+function resumeSet(k){
+  const s = paused[pkey(k)]; if(!s) return false;
+  delete paused[pkey(k)];
+  const o = s.obj; screen = s.kind;
+  if(s.kind==='play'){ game = o; renderPlay(); if(o.busy) nextQuestion(); }
+  if(s.kind==='word'){ wgame = o; renderWord(); if(o.busy) nextWord(); }
+  if(s.kind==='sound'){ wgame = o; renderSound(); }
+  if(s.kind==='flash'){ flash = o; renderFlash(); }
+  if(s.kind==='clock'){ cgame = o; renderClock(); if(o.busy) nextClock(); }
+  if(s.kind==='measure'){ mgame = o; renderMeasure(); if(o.busy) nextMeasure(); }
+  if(s.kind==='practice'){ pr = o; prRender(); if(o.busy) prAdvance(); }
+  toast(t('resumed'));
+  return true;
+}
+let pendingBack = null;
+function askStop(action){
+  pendingBack = action;
+  let m = $('#stopModal');
+  if(!m){ m = document.createElement('div'); m.id = 'stopModal'; m.className = 'modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="stopTitle">
+      ${buddySVG(72)}<h2 id="stopTitle">${t('stopQ')}</h2><p>${t('stopSub')}</p>
+      <div class="btns"><button class="btn primary" data-action="keepGoing">${t('keepGoing')}</button>
+      <button class="btn" data-action="stopSet">${t('stopBtn')}</button></div></div>`;
+  m.hidden = false;
+  setTimeout(() => { const b = m.querySelector('[data-action=keepGoing]'); if(b) b.focus(); }, 30);
+}
+function closeStop(){ const m = $('#stopModal'); if(m) m.hidden = true; }
+
 function scoreOf(results){ return results.reduce((a, r) => a + (r==='g' ? 1 : r==='o' ? 0.5 : 0), 0); }
 function starsFor(score, total = QUESTIONS_PER_LEVEL){
-  if(score >= total) return 3;
-  if(score >= total*0.7) return 2;
-  return 1;   // finishing a round always earns a star
+  return 3;   // finishing a round always earns all stars: the reward is for finishing and fixing, not for being perfect
 }
 
 function finish(){
@@ -1399,6 +1481,7 @@ function finish(){
       <div class="big-stars">${starRow(earned)}</div>
       <h2>${t('res')[earned]}</h2>
       <p>${t('score', {c:game.firstTry, n:QUESTIONS_PER_LEVEL})}</p>
+      ${fixedLine(game.fixed)}
       ${gainHTML(game.gained)}
       <div class="btns">
         ${canNext ? `<button class="btn primary" data-action="next">${t('next')}</button>` : ''}
@@ -1533,8 +1616,9 @@ function renderWordLevels(mode){
 
 function startWordLevel(mode, i){
   if(mode==='read' && READ_LEVELS[i].type==='sound') return startSounds(i);
+  if(resumeSet('word:'+mode+':'+i)) return;
   const list = shuffle(WORDS[state.lang][wordListIndex(mode, i)].slice()).slice(0, WORDS_PER_SET);
-  wgame = { mode, level:i, list, q:0, firstTry:0, mistakes:0, wrongHere:0, results:[], busy:false, pos:0, buf:'', gained:0 };
+  wgame = { main:list.length, fixed:0, mode, level:i, list, q:0, firstTry:0, mistakes:0, wrongHere:0, results:[], busy:false, pos:0, buf:'', gained:0 };
   screen = 'word';
   renderWord();
 }
@@ -1600,7 +1684,7 @@ function renderWord(){
       <button class="back" data-action="wordLevels" aria-label="back">←</button>
       <div class="dots">${wordDots()}</div>
     </div>
-    <p class="levelname">${wordLevelName(wgame.mode, wgame.level)}</p>
+    ${repairLine(wgame.q >= wgame.main, wordLevelName(wgame.mode, wgame.level))}
     ${body}`;
 }
 
@@ -1668,14 +1752,17 @@ function typeKey(l){
 
 function nextWord(){
   if(screen!=='word') return;
+  if(wgame.q < wgame.main){ if(wgame.mistakes > 0) wgame.list.push(wgame.list[wgame.q]); }   // comes back at the end
+  else if(wgame.mistakes === 0) wgame.fixed++;
   wgame.q++;
-  if(wgame.q >= WORDS_PER_SET) return finishWords();
+  if(wgame.q >= wgame.list.length) return finishWords();
   Object.assign(wgame, { mistakes:0, wrongHere:0, busy:false, pos:0, buf:'', choices:null, tiles:null });
   renderWord();
 }
 
 /* ---------- Sound flashcards (klanken) ---------- */
 function startSounds(i){
+  if(resumeSet('sound:'+i)) return;
   const deck = shuffle(SOUNDS[state.lang][READ_LEVELS[i].set].slice()).slice(0, SOUNDS_PER_SET);
   wgame = { mode:'read', level:i, deck, total:deck.length, missed:new Set(), flipped:false, firstTry:0, gained:0 };
   screen = 'sound';
@@ -1715,7 +1802,7 @@ function rateSound(knew){
   wgame.flipped = false;
   if(wgame.deck.length===0){
     wgame.firstTry = wgame.total - wgame.missed.size;
-    wgame.scoreText = t('soundScore', {c:wgame.firstTry, n:wgame.total});
+    wgame.scoreText = t('soundScore', {c:wgame.firstTry, n:wgame.total}); wgame.fixed = wgame.missed.size;
     return finishWords();
   }
   renderSound();
@@ -1735,7 +1822,8 @@ function finishWords(){
     <div class="result">
       <div class="big-stars">${starRow(earned)}</div>
       <h2>${t('res')[earned]}</h2>
-      <p>${wgame.scoreText || t('wordScore', {c:wgame.firstTry, n:WORDS_PER_SET})}</p>
+      <p>${wgame.scoreText || t('wordScore', {c:wgame.firstTry, n:wgame.main})}</p>
+      ${fixedLine(wgame.fixed || 0)}
       ${gainHTML(wgame.gained)}
       <div class="btns">
         ${canNext ? `<button class="btn primary" data-action="wordNext">${t('next')}</button>` : ''}
@@ -1857,7 +1945,8 @@ function makeClockQ(levelKind, prevTime){
 }
 
 function startClock(i){
-  cgame = { level:i, q:0, firstTry:0, mistakes:0, results:[], busy:false };
+  if(resumeSet('clock:'+i)) return;
+  cgame = { level:i, q:0, firstTry:0, mistakes:0, results:[], busy:false, repair:[], fixed:0 };
   cgame.item = makeClockQ(CLOCK_LEVELS[i].kind);
   screen = 'clock'; renderClock();
 }
@@ -1870,7 +1959,7 @@ function renderClock(){
              : clockSVG(tm.h, tm.m);
   $('#main').innerHTML = `
     <div class="topbar"><button class="back" data-action="clockLevels" aria-label="back">←</button><div class="dots">${dots}</div></div>
-    <p class="levelname">${t('clockLv')[cgame.level]}</p>
+    ${repairLine(cgame.q >= CLOCK_PER_SET, t('clockLv')[cgame.level])}
     <div class="card">
       ${show}
       <div class="hint">${it.prompt}</div>
@@ -1900,8 +1989,12 @@ function chooseTime(btn){
 }
 function nextClock(){
   if(screen!=='clock') return;
+  if(cgame.q < CLOCK_PER_SET){ if(cgame.mistakes > 0) cgame.repair.push(cgame.item); } else if(cgame.mistakes === 0) cgame.fixed++;
   cgame.q++;
-  if(cgame.q >= CLOCK_PER_SET) return finishClock();
+  if(cgame.q >= CLOCK_PER_SET){
+    if(cgame.repair.length){ const it = cgame.repair.shift(); it.choices = shuffle(it.choices.slice()); Object.assign(cgame, { mistakes:0, busy:false, item:it }); return renderClock(); }
+    return finishClock();
+  }
   Object.assign(cgame, { mistakes:0, busy:false, item: makeClockQ(CLOCK_LEVELS[cgame.level].kind, cgame.item.time) });
   renderClock();
 }
@@ -1918,6 +2011,7 @@ function finishClock(){
       <div class="big-stars">${starRow(earned)}</div>
       <h2>${t('res')[earned]}</h2>
       <p>${t('clockScore', {c:cgame.firstTry, n:CLOCK_PER_SET})}</p>
+      ${fixedLine(cgame.fixed)}
       ${gainHTML(1)}
       <div class="btns">
         ${canNext ? `<button class="btn primary" data-action="clockNext">${t('next')}</button>` : ''}
@@ -2153,7 +2247,8 @@ function renderMeasureLevels(){
 }
 
 function startMeasure(i){
-  mgame = { level:i, q:0, firstTry:0, mistakes:0, results:[], busy:false };
+  if(resumeSet('measure:'+i)) return;
+  mgame = { level:i, q:0, firstTry:0, mistakes:0, results:[], busy:false, repair:[], fixed:0 };
   mgame.item = makeMeasure(MEASURE_LEVELS[i].kind);
   screen = 'measure'; renderMeasure();
 }
@@ -2163,7 +2258,7 @@ function renderMeasure(){
   const it = mgame.item;
   $('#main').innerHTML = `
     <div class="topbar"><button class="back" data-action="measureLevels" aria-label="back">←</button><div class="dots">${dots}</div></div>
-    <p class="levelname">${t('measureLv')[mgame.level]}</p>
+    ${repairLine(mgame.q >= MEASURE_PER_SET, t('measureLv')[mgame.level])}
     <div class="card">
       <div class="martwrap">${it.art}</div>
       <div class="hint">${it.q}</div>
@@ -2192,8 +2287,12 @@ function chooseMeasure(btn){
 }
 function nextMeasure(){
   if(screen!=='measure') return;
+  if(mgame.q < MEASURE_PER_SET){ if(mgame.mistakes > 0) mgame.repair.push(mgame.item); } else if(mgame.mistakes === 0) mgame.fixed++;
   mgame.q++;
-  if(mgame.q >= MEASURE_PER_SET) return finishMeasure();
+  if(mgame.q >= MEASURE_PER_SET){
+    if(mgame.repair.length){ const it = mgame.repair.shift(); it.choices = shuffle(it.choices.slice()); Object.assign(mgame, { mistakes:0, busy:false, item:it }); return renderMeasure(); }
+    return finishMeasure();
+  }
   Object.assign(mgame, { mistakes:0, busy:false, item: makeMeasure(MEASURE_LEVELS[mgame.level].kind, mgame.item.key) });
   renderMeasure();
 }
@@ -2209,6 +2308,7 @@ function finishMeasure(){
       <div class="big-stars">${starRow(earned)}</div>
       <h2>${t('res')[earned]}</h2>
       <p>${t('measureScore', {c:mgame.firstTry, n:MEASURE_PER_SET})}</p>
+      ${fixedLine(mgame.fixed)}
       ${gainHTML(1)}
       <div class="btns">
         ${canNext ? `<button class="btn primary" data-action="measureNext">${t('next')}</button>` : ''}
@@ -2511,7 +2611,8 @@ let pr = null;
 
 function prStart(subj, test){
   const p = cur();
-  pr = { test: !!test, total: test ? 20 : PR_TOTAL, log: [], subj, q:0, results:[], newCount:0, reviews:0, wrongs:0, retry:[], shown:[], first:0, skill0: curSkillIdx(p, subj) };
+  if(resumeSet('pr:'+subj+(test ? ':t' : ''))) return;
+  pr = { test: !!test, total: test ? 20 : PR_TOTAL, log: [], fixed:0, repairing:false, subj, q:0, results:[], newCount:0, reviews:0, wrongs:0, retry:[], shown:[], first:0, skill0: curSkillIdx(p, subj) };
   screen = 'practice';
   prSetup(prPick());
 }
@@ -2522,8 +2623,6 @@ function prPick(){
     const un = shuffle(all.filter(it => !pr.shown.includes(it.key))), seen = un.filter(it => memOf(p, it.key));
     return (Math.random() < .7 && seen.length ? seen[0] : un[0]) || all[0];
   }
-  const ri = pr.retry.findIndex(r => pr.q - r.at >= 2);
-  if(ri >= 0) return pr.retry.splice(ri, 1)[0].it;
   const pool = []; for(let i=si;i<=ci;i++) S[i].items.forEach(it => pool.push(it));
   const used = k => pr.shown.includes(k);
   const due = shuffle(pool.filter(it => { const m = memOf(p, it.key); return m && m.d <= today && !used(it.key); }))
@@ -2615,7 +2714,7 @@ function prRender(){
   }
   $('#main').innerHTML = `
     <div class="topbar"><button class="back" data-action="menu" aria-label="back">←</button><div class="dots">${dots}</div></div>
-    <p class="levelname">${sk ? skillName(sk) : ''}</p>
+    ${repairLine(pr.repairing, sk ? skillName(sk) : '')}
     <div class="card">
       ${art}${body}
       <div class="hint">${hint}</div>
@@ -2630,6 +2729,7 @@ function prDone(firstTry){
   if(pr.test) return prTestAnswer(firstTry, '');
   const it = pr.item;
   record(it.key, firstTry); persist();
+  if(pr.repairing){ if(firstTry) pr.fixed++; pr.busy = true; return setTimeout(prAdvance, pr.revealed ? 2300 : 1100); }
   pr.results[pr.q] = firstTry ? 'g' : (pr.revealed ? 'r' : 'o');
   if(firstTry) pr.first++; else { pr.wrongs++; pr.retry.push({ it, at: pr.q }); }
   pr.shown.push(it.key); pr.busy = true;
@@ -2674,7 +2774,10 @@ function prTestReport(){
 }
 function prAdvance(){
   if(screen !== 'practice') return;
-  pr.q++;
+  if(!pr.repairing) pr.q++;
+  pr.repairing = false;
+  const ri = pr.retry.findIndex(r => pr.q - r.at >= 2 || pr.q >= pr.total);
+  if(ri >= 0){ pr.repairing = true; return prSetup(pr.retry.splice(ri, 1)[0].it); }
   if(pr.q >= pr.total) return prFinish();
   prSetup(prPick());
 }
@@ -2761,6 +2864,7 @@ function prFinish(){
       ${buddySVG(120)}
       <h2>${t('prDone')}</h2>
       <p>${t('prScore', { c: pr.first, n: pr.total })}</p>
+      ${fixedLine(pr.fixed)}
       ${stepUp ? `<p class="stepup">🎉 ${t('prStepUp', { s: skillName(S[now]) })}</p>` : ''}
       <div class="result-bar">${skillBar(p, subj)}</div>
       ${gainHTML(1)}
@@ -2848,6 +2952,15 @@ document.addEventListener('click', e => {
   const act = e.target.closest('[data-action]');
   if(act){
     const a = act.dataset.action;
+    if(a==='keepGoing'){ closeStop(); return; }
+    if(a==='stopSet'){
+      closeStop();
+      if(EXERCISES.includes(screen)){ pauseSet(); act.dataset.go = pendingBack; }
+      const go = pendingBack; pendingBack = null;
+      if(go){ const fake = document.createElement('button'); fake.dataset.action = go; fake.hidden = true; document.body.appendChild(fake); fake.click(); fake.remove(); }
+      return;
+    }
+    if(act.classList.contains('back') && EXERCISES.includes(screen)){ askStop(a); return; }
     if(a==='pics'){ const p = cur(); if(p){ p.pics = !picsOn(); persist(); renderChrome(); if(screen==='play' || screen==='flash') rerender(); } }
     if(a==='who') renderWho();
     if(a==='newProfile') renderProfileForm(null);
@@ -2901,6 +3014,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
+  const sm = $('#stopModal'); if(sm && !sm.hidden){ if(e.key==='Escape') closeStop(); return; }
   if(screen==='practice'){
     if(/^[0-9]$/.test(e.key)) prKey(e.key); else if(e.key==='Backspace') prKey('del'); else if(e.key==='Enter') prKey('ok');
     else if(/^[a-z]$/i.test(e.key)) prTypeLetter(e.key.toLowerCase());
